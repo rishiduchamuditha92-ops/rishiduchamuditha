@@ -6,6 +6,7 @@
 <title>Rishidu Chamuditha | Portfolio</title>
 <meta name="description" content="Web, mobile, desktop, design and video work by Rishidu Chamuditha.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://pyhdvjhebdyflvfzaznq.supabase.co">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <!--
 ================ SUPABASE SETUP (eka parak witharai) ================
@@ -229,6 +230,25 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 .xmas #sleigh{display:block;position:fixed;top:13vh;left:0;width:clamp(180px,24vw,300px);z-index:14;pointer-events:none;animation:fly 18s linear 2s infinite backwards}
 @keyframes fly{0%{transform:translate(-110%,30px) rotate(-3deg)}25%{transform:translate(30vw,-20px) rotate(2deg)}50%{transform:translate(65vw,25px) rotate(-3deg)}75%,100%{transform:translate(110vw,-30px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.xmas #snow,.xmas #sleigh{display:none}}
+/* ===== performance ===== */
+.aura{filter:none;animation:none;background:radial-gradient(circle,var(--a),transparent 65%);opacity:.18}
+.aura.two{background:radial-gradient(circle,var(--c),transparent 65%)}
+#glow{left:0;top:0;translate:-999px -999px;will-change:translate}
+.top,.chip{backdrop-filter:none}
+.top{background:#070914f2}
+.editor::before{animation:none}
+.brand,.gradient{animation:none}
+.reveal{filter:none;transition:opacity .6s,translate .6s}
+#lights i{box-shadow:0 0 8px 1px var(--l);will-change:opacity}
+@keyframes twinkle{50%{opacity:.3}}
+#sleigh,.marquee div,.chip{will-change:transform}
+.cover{background:linear-gradient(100deg,#0c1024 30%,#1d2448 50%,#0c1024 70%);background-size:300% 100%;animation:shimmer 1.4s linear infinite}
+.cover:has(img.done){animation:none}
+.cover img{opacity:0;transition:opacity .4s,transform .5s}
+.cover img.done{opacity:1}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.aura.one{background:radial-gradient(circle,var(--a),transparent 65%)}
+.aura.two{background:radial-gradient(circle,var(--c),transparent 65%)}
 </style>
 </head>
 <body>
@@ -325,7 +345,7 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 
 <dialog id="admin" class="sheet" aria-labelledby="adminTitle">
   <button class="x" data-close type="button" aria-label="Close">×</button>
-  <div class="admin-head"><h3 id="adminTitle">Admin panel</h3><span id="adminTotal"></span><button class="link" id="logout" type="button">Log out</button></div>
+  <div class="admin-head"><h3 id="adminTitle">Admin panel</h3><span id="adminTotal"></span><button class="link" id="shrinkAll" type="button">Shrink old photos</button><span id="shrinkMsg" role="status"></span><button class="link" id="logout" type="button">Log out</button></div>
   <div class="admin-body">
     <form id="projectForm">
       <h4 id="formTitle">Add a project</h4>
@@ -416,7 +436,7 @@ function renderGrid(){
   if (!list.length) return $('grid').replaceChildren(el('p', { className:'empty', textContent:'No projects here yet. Message me on WhatsApp to start one.' }));
   $('grid').replaceChildren(...list.map((p, i) => {
     const cover = el('span', { className:'cover' });
-    if (p.images[0]) cover.append(el('img', { src:imgUrl(p.images[0]), alt:'', loading:'lazy' }));
+    if (p.images[0]) cover.append(el('img', { src:imgUrl(p.images[0]), alt:'', loading:'lazy', decoding:'async', onload:e => e.target.classList.add('done'), onerror:e => e.target.classList.add('done') }));
     const open = el('button', { type:'button', className:'open', onclick:() => view(p) }, cover, el('h3', { textContent:p.title }), el('p', { textContent:p.description || '' }));
     const card = el('article', { className:'card' }, open);
     card.style.animationDelay = i * 80 + 'ms';
@@ -535,15 +555,68 @@ function renderRows(){
   )));
 }
 
+// upload karanna kalin photo eka podi karanawa (max 1400px, WebP)
+async function shrink(file){
+  if (file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const cv = el('canvas', { width:Math.round(bmp.width*k), height:Math.round(bmp.height*k) });
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    const make = type => new Promise(done => cv.toBlob(done, type, .8));
+    let out = await make('image/webp');
+    if (out?.type !== 'image/webp') out = file.type === 'image/png' ? out : await make('image/jpeg');
+    if (!out || out.size >= file.size) return file;
+    return new File([out], 'photo.' + out.type.split('/')[1], { type:out.type });
+  } catch { return file; }
+}
+
+// parana photos okkoma ekapara podi karanawa
+$('shrinkAll').onclick = async () => {
+  const btn = $('shrinkAll'), msg = $('shrinkMsg'), store = db.storage.from('projects');
+  btn.disabled = true; $('save').disabled = true; resetForm();
+  let done = 0, failed = 0;
+  for (const [i, p] of projects.entries()) {
+    msg.textContent = `Checking project ${i+1} of ${projects.length}…`;
+    const images = [...p.images], fresh = [], old = [];
+    try {
+      for (let n = 0; n < images.length; n++) {
+        const { data:blob, error } = await store.download(images[n]);
+        if (error) throw error;
+        if (blob.size < 250000) continue;   // danatamath podi ewa
+        const file = new File([blob], images[n], { type:blob.type });
+        const small = await shrink(file);
+        if (small === file) continue;
+        const path = crypto.randomUUID() + '.' + small.type.split('/')[1];
+        const up = await store.upload(path, small, { contentType:small.type, cacheControl:'31536000' });
+        if (up.error) throw up.error;
+        fresh.push(path); old.push(images[n]); images[n] = path;
+      }
+      if (!fresh.length) continue;
+      const res = await db.from('projects').update({ images }).eq('id', p.id).select();
+      if (res.error || !res.data.length) throw res.error || new Error('Not saved');
+      done += old.length;
+      await store.remove(old);   // aluth ewa save unata passe witharai parana ewa makanne
+    } catch (err) {
+      console.error(err); failed++;
+      if (fresh.length) await store.remove(fresh);
+    }
+  }
+  await load();
+  msg.textContent = `${done} photo(s) made smaller.` + (failed ? ` ${failed} project(s) failed, click again.` : '');
+  btn.disabled = false; $('save').disabled = false;
+};
+
 $('projectForm').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target), msg = $('formMsg'), uploaded = [];
   $('save').disabled = true; msg.textContent = 'Saving…';
   try {
-    for (const { file } of added) {
+    for (const item of added) {
+      const file = await shrink(item.file);
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
       const path = crypto.randomUUID() + '.' + ext;
-      const { error } = await db.storage.from('projects').upload(path, file, { contentType:file.type });
+      const { error } = await db.storage.from('projects').upload(path, file, { contentType:file.type, cacheControl:'31536000' });
       if (error) throw error;
       uploaded.push(path);
     }
@@ -592,7 +665,7 @@ const mouse = { x:-999, y:-999 };
 addEventListener('pointermove', e => {
   mouse.x = e.clientX; mouse.y = e.clientY;
   if (calm || e.pointerType === 'touch') return;
-  $('glow').style.left = e.clientX + 'px'; $('glow').style.top = e.clientY + 'px';
+  $('glow').style.translate = e.clientX + 'px ' + e.clientY + 'px';
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
   $('editor').style.transform = `rotateY(${x*22 - 6}deg) rotateX(${-y*16 + 3}deg)`;
   const t = e.target.closest?.('.cats button, .card');
@@ -606,12 +679,15 @@ addEventListener('pointermove', e => {
 });
 
 // particle network background
+const every30 = draw => { let last = 0; requestAnimationFrame(function loop(t){ requestAnimationFrame(loop); if (t - last < 32 || document.querySelector('dialog[open]')) return; last = t; draw(t); }); };
 if (!calm) {
   const cv = $('bg'), g = cv.getContext('2d'); let w, h, dots;
   const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; dots = Array.from({ length:Math.min(110, Math.round(w*h/13000)) }, () => ({ x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.5, vy:(Math.random()-.5)*.5 })); };
   size(); addEventListener('resize', size);
   const line = (a, b, alpha) => { g.strokeStyle = `rgba(124,140,255,${alpha})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); };
   (function draw(){
+    requestAnimationFrame(draw);
+    if (document.querySelector('dialog[open]')) return;
     g.clearRect(0, 0, w, h); g.fillStyle = '#9fb0ff';
     dots.forEach((d, i) => {
       d.x = (d.x + d.vx + w) % w; d.y = (d.y + d.vy + h) % h;
@@ -619,7 +695,6 @@ if (!calm) {
       for (let j = i+1; j < dots.length; j++) { const q = Math.hypot(d.x-dots[j].x, d.y-dots[j].y); if (q < 120) line(d, dots[j], (1-q/120)*.28); }
       const m = Math.hypot(d.x-mouse.x, d.y-mouse.y); if (m < 190) line(d, mouse, (1-m/190)*.7);
     });
-    requestAnimationFrame(draw);
   })();
 }
 document.querySelectorAll('.reveal').forEach(watch);
@@ -634,15 +709,14 @@ if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)) {
     const cv = $('snow'), g = cv.getContext('2d');
     const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
     size(); addEventListener('resize', size);
-    const flakes = Array.from({ length: innerWidth < 700 ? 60 : 140 }, () => ({ x:Math.random(), y:Math.random(), r:Math.random()*2.6+.8, p:Math.random()*6 }));
-    (function fall(t = 0){
+    const flakes = Array.from({ length: innerWidth < 700 ? 25 : 60 }, () => ({ x:Math.random(), y:Math.random(), r:Math.random()*2.6+.8, p:Math.random()*6 }));
+    every30(function fall(t){
       g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffffffcc';
       for (const f of flakes) {
-        f.y = (f.y + f.r * .00045) % 1;
+        f.y = (f.y + f.r * .0009) % 1;
         g.beginPath(); g.arc(f.x * cv.width + Math.sin(t/900 + f.p) * 18, f.y * cv.height, f.r, 0, 7); g.fill();
       }
-      requestAnimationFrame(fall);
-    })();
+    });
   }
 }
 $('year').textContent = new Date().getFullYear();
