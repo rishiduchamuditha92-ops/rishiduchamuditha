@@ -216,6 +216,19 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 .back{color:var(--ink);font-weight:700;background:#171c3a;padding:.6rem 1.2rem}
 .vback{margin:.8rem}
 #work{scroll-margin-top:0}
+/* ===== Naththal (Dec 1 - Jan 6 witharai) ===== */
+#snow,#lights,#sleigh,#greet,.hat{display:none}
+.xmas #snow{display:block;position:fixed;inset:0;z-index:15;pointer-events:none}
+.xmas #lights{display:flex;justify-content:space-between;position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;border-top:2px solid #2f7d4f}
+#lights i{width:11px;height:16px;margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--l);box-shadow:0 0 12px 3px var(--l);animation:twinkle 1.4s ease-in-out infinite}
+#lights i:nth-child(even){margin-top:11px;animation-delay:-.7s}
+@keyframes twinkle{50%{opacity:.25;box-shadow:none}}
+.xmas .brand-wrap{position:relative}
+.xmas .hat{display:block;position:absolute;width:30px;left:-13px;top:-15px;rotate:-22deg}
+.xmas #greet{display:inline-block;margin-bottom:1.2rem;padding:.5rem 1.1rem;border-radius:99px;border:1px solid #ff6b6b66;background:#b3202e33;color:#fff;font-weight:700}
+.xmas #sleigh{display:block;position:fixed;top:13vh;left:0;width:clamp(180px,24vw,300px);z-index:14;pointer-events:none;animation:fly 18s linear 2s infinite backwards}
+@keyframes fly{0%{transform:translate(-110%,30px) rotate(-3deg)}25%{transform:translate(30vw,-20px) rotate(2deg)}50%{transform:translate(65vw,25px) rotate(-3deg)}75%,100%{transform:translate(110vw,-30px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.xmas #snow,.xmas #sleigh{display:none}}
 </style>
 </head>
 <body>
@@ -223,16 +236,28 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 <div id="progress"></div><div class="aura one"></div><div class="aura two"></div><div id="glow"></div><canvas id="bg" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a class="brand" href="#home">Rishidu Chamuditha</a>
+  <span class="brand-wrap"><a class="brand" href="#home">Rishidu Chamuditha</a><svg class="hat" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 27C9 10 22 1 36 12l-6 3 3 12z" fill="#e5293e"/><rect x="2" y="24" width="35" height="9" rx="4.5" fill="#fff"/><circle cx="35" cy="14" r="5" fill="#fff"/></svg></span>
   <nav><a href="#work">Projects</a><a class="btn small" href="https://wa.me/94771038195" target="_blank" rel="noopener">WhatsApp</a></nav>
+  <div id="lights" aria-hidden="true"></div>
 </header>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<svg id="sleigh" viewBox="0 0 320 100" aria-hidden="true">
+  <path d="M85 58Q160 48 262 50" fill="none" stroke="#ffd76a" stroke-width="1.5"/>
+  <path d="M14 46q-2 30 26 30h40q18 0 18-20l-16 8H44q-12 0-14-22z" fill="#d7263d"/>
+  <path d="M16 86h78q14 0 14-12M32 76v10M76 76v10" fill="none" stroke="#ffd76a" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="25" cy="40" r="14" fill="#8a5a2b"/><circle cx="58" cy="48" r="17" fill="#d7263d"/><circle cx="60" cy="27" r="11" fill="#f2c6a0"/>
+  <path d="M49 30q11 26 23 0q-11 8-23 0z" fill="#fff"/><path d="M48 21Q55 2 76 16l-6 1 2 5z" fill="#d7263d"/><rect x="47" y="18" width="27" height="6" rx="3" fill="#fff"/><circle cx="77" cy="17" r="4" fill="#fff"/>
+  <defs><g id="deer" fill="#a9713f" stroke="#a9713f" stroke-width="3" stroke-linecap="round"><ellipse cx="0" cy="0" rx="17" ry="9" stroke="none"/><path d="M-9 6l-7 17M-3 7l2 17M7 6l9 14M12 3l13 9M11-4l9-12" fill="none"/><circle cx="23" cy="-19" r="6" stroke="none"/><path d="M21-24l-5-10m3 4l-6-1M25-24l3-11m-2 5l7-3" fill="none" stroke="#e8c89a" stroke-width="2"/><circle cx="29" cy="-18" r="2.5" fill="#ff3b3b" stroke="none"/></g></defs><use href="#deer" transform="translate(150 55)"/><use href="#deer" transform="translate(215 60)"/><use href="#deer" transform="translate(280 53)"/>
+</svg>
 
 <main>
   <section class="hero" id="home">
     <div>
+      <p id="greet">🎄 Merry Christmas and a happy New Year!</p>
       <h1 aria-label="Rishidu Chamuditha"><span><b>Rishidu</b></span><span><b>Chamuditha</b></span></h1>
       <p class="role" id="role"></p>
-      <p>I design and build websites, mobile apps and computer software. I also do graphic design, video editing and data entry.</p>
+      <p>I design and build websites, mobile apps and computer software. I also do graphic design, video editing, AI images and videos, type setting and data entry.</p>
       <div class="actions">
         <a class="btn" href="#work">See my projects</a>
         <a class="btn ghost" href="https://wa.me/94771038195?text=Hi%20Rishidu%2C%20I%20saw%20your%20portfolio." target="_blank" rel="noopener">Message me</a>
@@ -325,9 +350,9 @@ const SUPABASE_URL = 'https://pyhdvjhebdyflvfzaznq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_DVFhn7_YZCUgAgr54q9odA_L6O3ySDr';  // service_role key eka KIYAWATH danna epa
 // ===================================================
 
-const CATS = ['Web designing','Web developing','Graphic designing','Data entry','Mobile software developing','Android software developing','Video editing','Windows software developing','System software developing'];
+const CATS = ['Web designing','Web developing','Graphic designing','Data entry','Mobile software developing','Android software developing','Video editing','Windows software developing','System software developing','AI image creating','AI video creating','Type setting'];
 const COLORS = ['#35e0ff','#9b8cff','#ff5fa2'];
-const ICONS = ['M3 5h18v14H3zM3 9h18M9 9v10','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','M12 3l7 7-7 11-7-11zM12 3v9M12 12a1.5 1.5 0 100 .1','M3 4h18v16H3zM3 9h18M3 14h18M9 4v16','M7 2h10v20H7zM11 18h2','M6 10h12v8H6zM8 10a4 4 0 018 0M8 4l2 3M16 4l-2 3M3 11v5M21 11v5M9 18v3M15 18v3','M3 6h13v12H3zM16 10l5-3v10l-5-3','M3 5l8-1v8H3zM13 4l8-1v9h-8zM3 14h8v7l-8-1zM13 14h8v8l-8-1z','M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4'];
+const ICONS = ['M3 5h18v14H3zM3 9h18M9 9v10','M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16','M12 3l7 7-7 11-7-11zM12 3v9M12 12a1.5 1.5 0 100 .1','M3 4h18v16H3zM3 9h18M3 14h18M9 4v16','M7 2h10v20H7zM11 18h2','M6 10h12v8H6zM8 10a4 4 0 018 0M8 4l2 3M16 4l-2 3M3 11v5M21 11v5M9 18v3M15 18v3','M3 6h13v12H3zM16 10l5-3v10l-5-3','M3 5l8-1v8H3zM13 4l8-1v9h-8zM3 14h8v7l-8-1zM13 14h8v8l-8-1z','M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4','M3 5h13v14H3zM3 16l4-4 3 3 3-3 3 3M19 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z','M3 7h12v12H3zM8 10l4 3-4 3zM19 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1z','M4 7V4h16v3M12 4v16M8 20h8'];
 const icon = d => { const ns='http://www.w3.org/2000/svg', v=document.createElementNS(ns,'svg'), p=document.createElementNS(ns,'path'); v.setAttribute('viewBox','0 0 24 24'); v.setAttribute('aria-hidden','true'); p.setAttribute('d',d); v.append(p); return v; };
 const $ = id => document.getElementById(id);
 const el = (tag, props={}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -545,14 +570,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CODE = `const developer = {
   name: "Rishidu Chamuditha",
   builds: ["web", "mobile", "desktop"],
-  creates: ["graphics", "videos"],
+  creates: ["graphics", "videos", "AI art"],
   contact: "077 103 8195"
 };
 
 function startProject(idea) {
   return developer.name + " builds " + idea;
 }`;
-const ROLES = ['Web developer','Mobile app developer','Graphic designer','Video editor','Software developer'];
+const ROLES = ['Web developer','Mobile app developer','Graphic designer','Video editor','AI image and video creator','Software developer'];
 if (calm) { $('code').textContent = CODE; $('role').textContent = ROLES[0]; }
 else {
   let c = 0; (function type(){ $('code').textContent = CODE.slice(0, c); c = c > CODE.length + 120 ? 0 : c + 1; setTimeout(type, 35); })();
@@ -599,6 +624,27 @@ if (!calm) {
 }
 document.querySelectorAll('.reveal').forEach(watch);
 setTimeout(() => $('loader').remove(), 2500);
+/* ---------- Naththal ---------- */
+const now = new Date();
+if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)) {
+  document.body.classList.add('xmas');
+  const tints = ['#ff4d5e','#ffd34d','#4ddf8a','#4db8ff'];
+  $('lights').append(...Array.from({ length: Math.max(10, Math.round(innerWidth / 55)) }, (_, i) => { const b = el('i'); b.style.setProperty('--l', tints[i % 4]); return b; }));
+  if (!calm) {
+    const cv = $('snow'), g = cv.getContext('2d');
+    const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    size(); addEventListener('resize', size);
+    const flakes = Array.from({ length: innerWidth < 700 ? 60 : 140 }, () => ({ x:Math.random(), y:Math.random(), r:Math.random()*2.6+.8, p:Math.random()*6 }));
+    (function fall(t = 0){
+      g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffffffcc';
+      for (const f of flakes) {
+        f.y = (f.y + f.r * .00045) % 1;
+        g.beginPath(); g.arc(f.x * cv.width + Math.sin(t/900 + f.p) * 18, f.y * cv.height, f.r, 0, 7); g.fill();
+      }
+      requestAnimationFrame(fall);
+    })();
+  }
+}
 $('year').textContent = new Date().getFullYear();
 history.replaceState(null, '');
 load().then(fromHash);
