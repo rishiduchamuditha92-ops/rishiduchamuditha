@@ -217,19 +217,15 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 .back{color:var(--ink);font-weight:700;background:#171c3a;padding:.6rem 1.2rem}
 .vback{margin:.8rem}
 #work{scroll-margin-top:0}
-/* ===== Naththal (Dec 1 - Jan 6 witharai) ===== */
-#snow,#lights,#sleigh,#greet,.hat{display:none}
-.xmas #snow{display:block;position:fixed;inset:0;z-index:15;pointer-events:none}
-.xmas #lights{display:flex;justify-content:space-between;position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;border-top:2px solid #2f7d4f}
+/* ===== New Year 2027 (Dec 26 - Jan 15) ===== */
+#fireworks,#lights,#greet{display:none}
+.ny #fireworks{display:block;position:fixed;inset:0;z-index:15;pointer-events:none}
+.ny #lights{display:flex;justify-content:space-between;position:absolute;left:0;right:0;top:100%;height:30px;pointer-events:none;border-top:2px solid #2f7d4f}
 #lights i{width:11px;height:16px;margin-top:4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--l);box-shadow:0 0 12px 3px var(--l);animation:twinkle 1.4s ease-in-out infinite}
 #lights i:nth-child(even){margin-top:11px;animation-delay:-.7s}
 @keyframes twinkle{50%{opacity:.25;box-shadow:none}}
-.xmas .brand-wrap{position:relative}
-.xmas .hat{display:block;position:absolute;width:30px;left:-13px;top:-15px;rotate:-22deg}
-.xmas #greet{display:inline-block;margin-bottom:1.2rem;padding:.5rem 1.1rem;border-radius:99px;border:1px solid #ff6b6b66;background:#b3202e33;color:#fff;font-weight:700}
-.xmas #sleigh{display:block;position:fixed;top:13vh;left:0;width:clamp(180px,24vw,300px);z-index:14;pointer-events:none;animation:fly 18s linear 2s infinite backwards}
-@keyframes fly{0%{transform:translate(-110%,30px) rotate(-3deg)}25%{transform:translate(30vw,-20px) rotate(2deg)}50%{transform:translate(65vw,25px) rotate(-3deg)}75%,100%{transform:translate(110vw,-30px) rotate(2deg)}}
-@media(prefers-reduced-motion:reduce){.xmas #snow,.xmas #sleigh{display:none}}
+.ny #greet{display:inline-block;margin-bottom:1.2rem;padding:.5rem 1.1rem;border-radius:99px;border:1px solid #ffd34d80;background:#ffd34d1f;color:#fff;font-weight:700}
+@media(prefers-reduced-motion:reduce){.ny #fireworks{display:none}}
 /* ===== performance ===== */
 .aura{filter:none;animation:none;background:radial-gradient(circle,var(--a),transparent 65%);opacity:.18}
 .aura.two{background:radial-gradient(circle,var(--c),transparent 65%)}
@@ -241,7 +237,7 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 .reveal{filter:none;transition:opacity .6s,translate .6s}
 #lights i{box-shadow:0 0 8px 1px var(--l);will-change:opacity}
 @keyframes twinkle{50%{opacity:.3}}
-#sleigh,.marquee div,.chip{will-change:transform}
+.marquee div,.chip{will-change:transform}
 .cover{background:linear-gradient(100deg,#0c1024 30%,#1d2448 50%,#0c1024 70%);background-size:300% 100%;animation:shimmer 1.4s linear infinite}
 .cover:has(img.done){animation:none}
 .cover img{opacity:0;transition:opacity .4s,transform .5s}
@@ -256,25 +252,17 @@ dialog{background:#10142a;box-shadow:0 40px 100px #000c}
 <div id="progress"></div><div class="aura one"></div><div class="aura two"></div><div id="glow"></div><canvas id="bg" aria-hidden="true"></canvas>
 
 <header class="top">
-  <span class="brand-wrap"><a class="brand" href="#home">Rishidu Chamuditha</a><svg class="hat" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 27C9 10 22 1 36 12l-6 3 3 12z" fill="#e5293e"/><rect x="2" y="24" width="35" height="9" rx="4.5" fill="#fff"/><circle cx="35" cy="14" r="5" fill="#fff"/></svg></span>
+  <span class="brand-wrap"><a class="brand" href="#home">Rishidu Chamuditha</a></span>
   <nav><a href="#work">Projects</a><a class="btn small" href="https://wa.me/94771038195" target="_blank" rel="noopener">WhatsApp</a></nav>
   <div id="lights" aria-hidden="true"></div>
 </header>
 
-<canvas id="snow" aria-hidden="true"></canvas>
-<svg id="sleigh" viewBox="0 0 320 100" aria-hidden="true">
-  <path d="M85 58Q160 48 262 50" fill="none" stroke="#ffd76a" stroke-width="1.5"/>
-  <path d="M14 46q-2 30 26 30h40q18 0 18-20l-16 8H44q-12 0-14-22z" fill="#d7263d"/>
-  <path d="M16 86h78q14 0 14-12M32 76v10M76 76v10" fill="none" stroke="#ffd76a" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="25" cy="40" r="14" fill="#8a5a2b"/><circle cx="58" cy="48" r="17" fill="#d7263d"/><circle cx="60" cy="27" r="11" fill="#f2c6a0"/>
-  <path d="M49 30q11 26 23 0q-11 8-23 0z" fill="#fff"/><path d="M48 21Q55 2 76 16l-6 1 2 5z" fill="#d7263d"/><rect x="47" y="18" width="27" height="6" rx="3" fill="#fff"/><circle cx="77" cy="17" r="4" fill="#fff"/>
-  <defs><g id="deer" fill="#a9713f" stroke="#a9713f" stroke-width="3" stroke-linecap="round"><ellipse cx="0" cy="0" rx="17" ry="9" stroke="none"/><path d="M-9 6l-7 17M-3 7l2 17M7 6l9 14M12 3l13 9M11-4l9-12" fill="none"/><circle cx="23" cy="-19" r="6" stroke="none"/><path d="M21-24l-5-10m3 4l-6-1M25-24l3-11m-2 5l7-3" fill="none" stroke="#e8c89a" stroke-width="2"/><circle cx="29" cy="-18" r="2.5" fill="#ff3b3b" stroke="none"/></g></defs><use href="#deer" transform="translate(150 55)"/><use href="#deer" transform="translate(215 60)"/><use href="#deer" transform="translate(280 53)"/>
-</svg>
+<canvas id="fireworks" aria-hidden="true"></canvas>
 
 <main>
   <section class="hero" id="home">
     <div>
-      <p id="greet">🎄 Merry Christmas and a happy New Year!</p>
+      <p id="greet">🎆 Happy New Year 2027! Wishing you a year full of joy and success.</p>
       <h1 aria-label="Rishidu Chamuditha"><span><b>Rishidu</b></span><span><b>Chamuditha</b></span></h1>
       <p class="role" id="role"></p>
       <p>I design and build websites, mobile apps and computer software. I also do graphic design, video editing, AI images and videos, type setting and data entry.</p>
@@ -699,23 +687,35 @@ if (!calm) {
 }
 document.querySelectorAll('.reveal').forEach(watch);
 setTimeout(() => $('loader').remove(), 2500);
-/* ---------- Naththal ---------- */
-const now = new Date();
-if (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)) {
-  document.body.classList.add('xmas');
+/* ---------- New Year 2027 ---------- */
+const now = new Date(), y = now.getFullYear(), mo = now.getMonth(), day = now.getDate();
+if ((y === 2026 && mo === 11 && day >= 26) || (y === 2027 && mo === 0 && day <= 15)) {
+  document.body.classList.add('ny');
   const tints = ['#ff4d5e','#ffd34d','#4ddf8a','#4db8ff'];
   $('lights').append(...Array.from({ length: Math.max(10, Math.round(innerWidth / 55)) }, (_, i) => { const b = el('i'); b.style.setProperty('--l', tints[i % 4]); return b; }));
   if (!calm) {
-    const cv = $('snow'), g = cv.getContext('2d');
+    const cv = $('fireworks'), g = cv.getContext('2d');
     const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
     size(); addEventListener('resize', size);
-    const flakes = Array.from({ length: innerWidth < 700 ? 25 : 60 }, () => ({ x:Math.random(), y:Math.random(), r:Math.random()*2.6+.8, p:Math.random()*6 }));
-    every30(function fall(t){
-      g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#ffffffcc';
-      for (const f of flakes) {
-        f.y = (f.y + f.r * .0009) % 1;
-        g.beginPath(); g.arc(f.x * cv.width + Math.sin(t/900 + f.p) * 18, f.y * cv.height, f.r, 0, 7); g.fill();
+    let sparks = [], next = 0;
+    every30(function boom(t){
+      g.clearRect(0, 0, cv.width, cv.height);
+      if (t > next) {
+        next = t + 900 + Math.random() * 900;
+        const x = cv.width * (.1 + Math.random() * .8), top = cv.height * (.12 + Math.random() * .35), c = tints[Math.random() * 4 | 0];
+        const n = innerWidth < 700 ? 30 : 50;
+        for (let i = 0; i < n; i++) {
+          const a = i / n * Math.PI * 2, v = 1.5 + Math.random() * 3;
+          sparks.push({ x, y: top, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c });
+        }
       }
+      sparks = sparks.filter(p => p.life > 0);
+      for (const p of sparks) {
+        p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy = p.vy * .96 + .07; p.life -= .022;
+        g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c;
+        g.beginPath(); g.arc(p.x, p.y, 2.2, 0, 7); g.fill();
+      }
+      g.globalAlpha = 1;
     });
   }
 }
